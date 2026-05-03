@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TVM & Financial Mathematics Flashcards</title>
+    <style>
+        :root {
+            --primary-blue: #1a3a5f;
+            --secondary-blue: #2c5282;
+            --light-blue: #e6f0ff;
+            --white: #ffffff;
+            --text-gray: #333333;
+            --accent-blue: #3182ce;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        /* Flashcard Styles */
+        .flashcard-container {
+            perspective: 1000px;
+            width: 100%;
+            height: 350px;
+            cursor: pointer;
+            margin-bottom: 30px;
+        }
+
+        .flashcard {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-radius: 15px;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            box-sizing: border-box;
+            border-radius: 15px;
+            border: 2px solid var(--primary-blue);
+        }
+
+        .card-front {
+            background-color: var(--white);
+            color: var(--primary-blue);
+        }
+
+        .card-back {
+            background-color: var(--primary-blue);
+            color: var(--white);
+            transform: rotateY(180deg);
+        }
+
+        .label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            opacity: 0.8;
+        }
+
+        .content {
+            font-size: 1.4rem;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        button {
+            background-color: var(--secondary-blue);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+            min-width: 120px;
+        }
+
+        button:hover {
+            background-color: var(--accent-blue);
+        }
+
+        button:disabled {
+            background-color: #cbd5e0;
+            cursor: not-allowed;
+        }
+
+        .counter {
+            color: var(--primary-blue);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 480px) {
+            .content { font-size: 1.1rem; }
+            .flashcard-container { height: 400px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="flashcard-container" onclick="flipCard()">
+            <div class="flashcard" id="card">
+                <div class="card-face card-front">
+                    <div class="label">Question</div>
+                    <div class="content" id="question-text">Loading...</div>
+                </div>
+                <div class="card-face card-back">
+                    <div class="label">Answer</div>
+                    <div class="content" id="answer-text">Loading...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button id="prevBtn" onclick="prevCard()">Previous</button>
+            <div class="counter" id="counter">1 / 10</div>
+            <button id="nextBtn" onclick="nextCard()">Next</button>
+        </div>
+    </div>
+
+    <script>
+        const flashcards = [
+            {
+                q: "What does it financially indicate when a project has a Net Present Value (NPV) greater than zero?",
+                a: "It indicates that the investment project is viable, as the resources it generates are greater than the initially invested resources."
+            },
+            {
+                q: "For a project to be approved, how must its Internal Rate of Return (IRR) compare to the Opportunity Interest Rate (Cost of Capital)?",
+                a: "The IRR must be strictly greater than the required Opportunity Interest Rate."
+            },
+            {
+                q: "What does it mathematically mean for the Benefit-Cost Ratio (BCR) to be greater than one (e.g., 1.03)?",
+                a: "It means that for every dollar invested, the project returns the investment and generates an excess return (e.g., 3 cents of extra value), confirming its viability."
+            },
+            {
+                q: "How does the Modified Internal Rate of Return (MIRR) solve the misleading results of the traditional IRR?",
+                a: "It moves positive cash flows to a future value using a realistic and prudent reinvestment rate, which is lower than the Opportunity Interest Rate."
+            },
+            {
+                q: "What is the basic time value of money equation to find a future value over multiple periods?",
+                a: "Future Value = Present Value * (1 + Interest Rate)^n"
+            },
+            {
+                q: "When using financial functions in Excel, why must the Present Value or Initial Investment be entered with a negative sign?",
+                a: "Because Excel assumes the reality of cash flows; it reflects a cash outflow (money leaving your pocket) to correctly calculate the future income as a positive value."
+            },
+            {
+                q: "What is the main difference between a \"grace period\" and a \"dead period\" in a loan?",
+                a: "In a grace period, only the interest is paid without amortizing the principal; in a dead period, no payment is made at all, which increases the total balance of the debt."
+            },
+            {
+                q: "Given the same term and rate, what is the difference between investing with simple interest versus compound interest?",
+                a: "Investing with compound interest will always be more profitable because it assumes that the generated interest is reinvested to produce more interest."
+            },
+            {
+                q: "What is a fixed-payment loan?",
+                a: "It is a financing operation that behaves like a basic annuity, where the periodic payment remains constant throughout the entire life of the loan."
+            },
+            {
+                q: "What is the purpose of pegging a loan to the Real Value Unit (UVR)?",
+                a: "The UVR varies according to the behavior of inflation (CPI) to prevent the granted debt from losing its purchasing power over time."
+            }
+        ];
+
+        let currentIndex = 0;
+        const cardElement = document.getElementById('card');
+        const questionElement = document.getElementById('question-text');
+        const answerElement = document.getElementById('answer-text');
+        const counterElement = document.getElementById('counter');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        function updateCard() {
+            // Reset flip state
+            cardElement.classList.remove('flipped');
+            
+            // Wait for flip back animation before changing text
+            setTimeout(() => {
+                questionElement.innerText = flashcards[currentIndex].q;
+                answerElement.innerText = flashcards[currentIndex].a;
+                counterElement.innerText = `${currentIndex + 1} / ${flashcards.length}`;
+                
+                // Button states
+                prevBtn.disabled = currentIndex === 0;
+                nextBtn.disabled = currentIndex === flashcards.length - 1;
+            }, 150);
+        }
+
+        function flipCard() {
+            cardElement.classList.toggle('flipped');
+        }
+
+        function nextCard() {
+            if (currentIndex < flashcards.length - 1) {
+                currentIndex++;
+                updateCard();
+            }
+        }
+
+        function prevCard() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                updateCard();
+            }
+        }
+
+        // Initialize first card
+        updateCard();
+    </script>
+</body>
+</html>
